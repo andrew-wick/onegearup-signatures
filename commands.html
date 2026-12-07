@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge">
+<title>OneGearUp Signatures</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<script>
+(function () {
+  var ICON = "https://andrew-wick.github.io/onegearup-signatures/icon-144.png";
+  var A = 'style="color:#111216;text-decoration:none;"';
+  var L = '<span style="color:#5C6370;font-weight:bold;">';
+
+  function sig(name, sub, email) {
+    return '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;color:#111216;"><tr>' +
+      '<td valign="middle" style="padding:0 16px 0 0;"><img src="' + ICON + '" width="72" height="72" alt="OneGearUp" style="display:block;width:72px;height:72px;border:0;border-radius:16px;"></td>' +
+      '<td valign="middle" width="3" bgcolor="#D4FF3A" style="width:3px;background-color:#D4FF3A;font-size:1px;line-height:1px;">&nbsp;</td>' +
+      '<td valign="middle" style="padding:0 0 0 16px;">' +
+      '<div style="font-size:17px;font-weight:bold;line-height:22px;color:#111216;">' + name + '</div>' +
+      '<div style="font-size:13px;line-height:18px;color:#5C6370;">' + sub + '</div>' +
+      '<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;margin-top:8px;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:18px;color:#111216;"><tr>' +
+      '<td style="padding:0 18px 0 0;white-space:nowrap;">' + L + 'T</span>&nbsp; <a href="tel:+18554163344" ' + A + '>+1 (855) 416-3344</a></td>' +
+      '<td style="padding:0 18px 0 0;white-space:nowrap;">' + L + 'E</span>&nbsp; <a href="mailto:' + email + '" ' + A + '>' + email + '</a></td>' +
+      '<td style="padding:0;white-space:nowrap;">' + L + 'W</span>&nbsp; <a href="https://onegearup.app" ' + A + '>onegearup.app</a></td>' +
+      '</tr></table></td></tr></table>';
+  }
+
+  var SIGS = {
+    "wickstrom.andrew@onegearup.app": sig("Andrew Wickstrom", "Founder &middot; OneGearUp", "wickstrom.andrew@onegearup.app"),
+    "wickstrom.andrew@onegearup.onmicrosoft.com": sig("Andrew Wickstrom", "Founder &middot; OneGearUp", "wickstrom.andrew@onegearup.app"),
+    "support@onegearup.app": sig("OneGearUp Support", "Reply to this email and our team will follow up.", "support@onegearup.app")
+  };
+
+  function applySignature(event) {
+    var item = Office.context.mailbox.item;
+    item.from.getAsync(function (r) {
+      var addr = (r.status === Office.AsyncResultStatus.Succeeded && r.value) ? String(r.value.emailAddress || "").toLowerCase() : "";
+      var html = SIGS[addr];
+      if (!html) { event.completed(); return; }
+      var set = function () {
+        item.body.setSignatureAsync(html, { coercionType: Office.CoercionType.Html }, function () { event.completed(); });
+      };
+      item.isClientSignatureEnabledAsync(function (c) {
+        if (c.status === Office.AsyncResultStatus.Succeeded && c.value) {
+          item.disableClientSignatureAsync(function () { set(); });
+        } else {
+          set();
+        }
+      });
+    });
+  }
+
+  function onNewMessageComposeHandler(event) { applySignature(event); }
+  function onMessageFromChangedHandler(event) { applySignature(event); }
+  function insertSignatureCommand(event) { applySignature(event); }
+
+  Office.onReady(function () {});
+  Office.actions.associate("onNewMessageComposeHandler", onNewMessageComposeHandler);
+  Office.actions.associate("onMessageFromChangedHandler", onMessageFromChangedHandler);
+  Office.actions.associate("insertSignatureCommand", insertSignatureCommand);
+})();
+</script>
+</head>
+<body></body>
+</html>
